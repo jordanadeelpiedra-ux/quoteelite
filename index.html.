@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>QuoteElite</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  font-family: Arial, sans-serif;
+  background: #101114;
+  color: white;
+  margin: 0;
+  padding: 25px;
+}
+main {
+  max-width: 850px;
+  margin: auto;
+  background: #1c1e23;
+  padding: 30px;
+  border-radius: 16px;
+}
+h1 { color: #d4b36a; margin-bottom: 5px; }
+label { display: block; margin-top: 15px; }
+input, select {
+  width: 100%;
+  padding: 12px;
+  margin: 8px 0;
+  border: 1px solid #555;
+  border-radius: 6px;
+  font-size: 15px;
+}
+button {
+  background: #d4b36a;
+  color: #111;
+  padding: 13px 20px;
+  border: none;
+  border-radius: 7px;
+  cursor: pointer;
+  font-weight: bold;
+  margin: 8px 0;
+}
+.service {
+  display: grid;
+  grid-template-columns: 2fr 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+.total {
+  text-align: right;
+  font-size: 20px;
+  margin-top: 25px;
+}
+@media(max-width:600px) {
+  body { padding: 10px; }
+  main { padding: 15px; }
+  .service { grid-template-columns: 1fr 1fr; }
+}
+@media print {
+  body, main {
+    background: white;
+    color: black;
+    padding: 0;
+  }
+  button { display: none; }
+  input, select { border: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>QuoteElite</h1>
+<p>Professional Quotes. Smarter Business.</p>
+<hr>
+
+<h2>Nuevo presupuesto</h2>
+
+<label>Nombre de tu empresa</label>
+<input placeholder="Tu empresa">
+
+<label>Correo electrónico</label>
+<input type="email" placeholder="Email profesional">
+
+<label>Nombre del cliente</label>
+<input placeholder="Nombre del cliente">
+
+<label>Fecha del presupuesto</label>
+<input type="date" id="date">
+
+<h3>Servicios</h3>
+<div id="services"></div>
+
+<button onclick="addService()">+ Añadir servicio</button>
+
+<label>IVA</label>
+<select id="tax" onchange="calculate()">
+  <option value="21">21%</option>
+  <option value="10">10%</option>
+  <option value="4">4%</option>
+  <option value="0">0%</option>
+</select>
+
+<div class="total">
+  <p>Subtotal: <span id="subtotal">0.00 €</span></p>
+  <p>IVA: <span id="vat">0.00 €</span></p>
+  <h2>Total: <span id="total">0.00 €</span></h2>
+</div>
+
+<button onclick="window.print()">
+  Imprimir / Guardar PDF
+</button>
+
+</main>
+
+<script>
+const money = n => n.toLocaleString("es-ES", {
+  style: "currency",
+  currency: "EUR"
+});
+
+function addService() {
+  const row = document.createElement("div");
+  row.className = "service";
+  row.innerHTML = `
+    <input placeholder="Descripción del servicio">
+    <input class="qty" type="number" min="0"
+      value="1" aria-label="Cantidad">
+    <input class="price" type="number" min="0"
+      step="0.01" value="0" aria-label="Precio">
+    <button type="button">Eliminar</button>
+  `;
+  row.addEventListener("input", calculate);
+  row.querySelector("button").onclick = () => {
+    row.remove();
+    calculate();
+  };
+  document.getElementById("services").appendChild(row);
+  calculate();
+}
+
+function calculate() {
+  let subtotal = 0;
+  document.querySelectorAll(".service").forEach(row => {
+    const qty = Math.max(0,
+      Number(row.querySelector(".qty").value) || 0);
+    const price = Math.max(0,
+      Number(row.querySelector(".price").value) || 0);
+    subtotal += qty * price;
+  });
+  const vat = subtotal *
+    Number(document.getElementById("tax").value) / 100;
+
+  document.getElementById("subtotal").textContent =
+    money(subtotal);
+  document.getElementById("vat").textContent =
+    money(vat);
+  document.getElementById("total").textContent =
+    money(subtotal + vat);
+}
+
+document.getElementById("date").valueAsDate = new Date();
+addService();
+</script>
+</body>
+</html>
